@@ -71,7 +71,7 @@ describe("Fastify Server API", () => {
 
         expect(response.statusCode).toBe(400);
         expect(JSON.parse(response.payload)).toEqual({
-          error: "index exceeds maximum supported value of 200,000,000",
+          error: "index exceeds maximum supported value of 100,000,000",
         });
       });
     });
