@@ -1,10 +1,15 @@
 {
   "name": "sieve",
-  "main": "index.js",
+  "main": "dist/index.js",
   "scripts": {
-    "test": "jest"
+    "build": "tsc",
+    "test": "jest",
+    "test:watch": "jest --watch"
   },
   "devDependencies": {
-    "jest": "^30.1.3"
+    "@types/jest": "^30.0.0",
+    "jest": "^30.3.0",
+    "ts-jest": "^29.4.9",
+    "typescript": "^6.0.3"
   }
 }
