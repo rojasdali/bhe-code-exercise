@@ -1,4 +1,46 @@
-import { server } from "./server";
+import { server, CircularLogBuffer } from "./server";
+import { MAX_INDEX } from "../nth-prime/utils/constants";
+
+describe("CircularLogBuffer", () => {
+  describe("Positive Scenarios", () => {
+    test("maintains items up to capacity", () => {
+      const buffer = new CircularLogBuffer(3);
+      buffer.add({ index: 1 } as any);
+      buffer.add({ index: 2 } as any);
+      
+      expect(buffer.getEntries()).toHaveLength(2);
+      expect(buffer.getEntries()[0].index).toBe(1);
+    });
+
+    test("evicts oldest items when capacity is exceeded", () => {
+      const buffer = new CircularLogBuffer(3);
+      buffer.add({ index: 1 } as any);
+      buffer.add({ index: 2 } as any);
+      buffer.add({ index: 3 } as any);
+      buffer.add({ index: 4 } as any); // Should evict 1
+      
+      const entries = buffer.getEntries();
+      expect(entries).toHaveLength(3);
+      expect(entries[0].index).toBe(2);
+      expect(entries[2].index).toBe(4);
+    });
+
+    test("returns an empty array when no items are added", () => {
+      const buffer = new CircularLogBuffer(3);
+      expect(buffer.getEntries()).toHaveLength(0);
+    });
+  });
+
+  describe("Negative Scenarios", () => {
+    test("throws an error when initialized with a negative capacity", () => {
+      expect(() => new CircularLogBuffer(-5)).toThrow("Capacity must be a positive integer");
+    });
+
+    test("throws an error when initialized with zero capacity", () => {
+      expect(() => new CircularLogBuffer(0)).toThrow("Capacity must be a positive integer");
+    });
+  });
+});
 
 describe("Fastify Server API", () => {
   beforeAll(async () => {
@@ -23,6 +65,22 @@ describe("Fastify Server API", () => {
         expect(payload.prime).toBe(71);
         expect(typeof payload.elapsedMs).toBe("number");
         expect(typeof payload.cacheHit).toBe("boolean");
+      });
+
+      test("cacheHit is correctly determined across multiple requests", async () => {
+        // First request: Cold cache miss
+        const coldResponse = await server.inject({
+          method: "GET",
+          url: "/nth-prime?n=50",
+        });
+        expect(JSON.parse(coldResponse.payload).cacheHit).toBe(false);
+
+        // Second request: Warm cache hit
+        const warmResponse = await server.inject({
+          method: "GET",
+          url: "/nth-prime?n=50",
+        });
+        expect(JSON.parse(warmResponse.payload).cacheHit).toBe(true);
       });
     });
 
@@ -71,7 +129,7 @@ describe("Fastify Server API", () => {
 
         expect(response.statusCode).toBe(400);
         expect(JSON.parse(response.payload)).toEqual({
-          error: "index exceeds maximum supported value of 100,000,000",
+          error: `index exceeds maximum supported value of ${MAX_INDEX.toLocaleString()}`,
         });
       });
     });

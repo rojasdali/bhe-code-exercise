@@ -25,6 +25,10 @@ class PrimeService {
   private cachedPrimes: number[] = [];
   private lastUpperBound = 0;
 
+  isCached(index: number): boolean {
+    return index < this.cachedPrimes.length;
+  }
+
   getNthPrime(index: number): number {
     assertValidIndex(index);
 
@@ -47,4 +51,8 @@ const primeService = new PrimeService();
 // Public API
 export function nthPrime(index: number): number {
   return primeService.getNthPrime(index);
+}
+
+export function isCached(index: number): boolean {
+  return primeService.isCached(index);
 }

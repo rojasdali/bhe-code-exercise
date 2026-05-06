@@ -1,4 +1,5 @@
-import { assertValidIndex, MAX_INDEX } from "./validation";
+import { assertValidIndex } from "./validation";
+import { MAX_INDEX } from "./constants";
 
 describe("validation", () => {
   describe("assertValidIndex", () => {
