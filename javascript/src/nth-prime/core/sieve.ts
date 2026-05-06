@@ -45,6 +45,11 @@ export function sieve(upperBound: number): number[] {
   if (upperBound < 3) return [2];
 
   const basePrimes = sieveSmall(Math.floor(Math.sqrt(upperBound)));
+  
+  // Future Optimization: If memory exceeds V8 limits (e.g. >100M primes), this can
+  // be migrated from a dynamic number[] to a pre-allocated Uint32Array. We keep it as
+  // number[] for now to utilize standard .push() simplicity, and V8 already optimizes
+  // integer-only arrays as Small Integers (SMIs) internally.
   const allPrimes: number[] = [2];
 
   for (

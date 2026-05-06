@@ -17,7 +17,7 @@ const KNOWN_PRIMES: Record<number, number> = {
 
 describe("estimateUpperBound", () => {
   describe("Positive Scenarios", () => {
-    describe("small n lookup (n < 6)", () => {
+    describe("small index lookup (index < 6)", () => {
       test.each([
         [0, 2],
         [1, 3],
@@ -25,12 +25,12 @@ describe("estimateUpperBound", () => {
         [3, 7],
         [4, 11],
         [5, 13],
-      ])("n=%i returns exact prime %i", (n, expected) => {
-        expect(estimateUpperBound(n)).toBe(expected);
+      ])("index=%i returns exact prime %i", (index, expected) => {
+        expect(estimateUpperBound(index)).toBe(expected);
       });
     });
 
-    describe("Rosser's theorem path (n >= 6)", () => {
+    describe("Rosser's theorem path (index >= 6)", () => {
       test("returns a number greater than zero", () => {
         expect(estimateUpperBound(6)).toBeGreaterThan(0);
       });
@@ -42,13 +42,13 @@ describe("estimateUpperBound", () => {
 
       test.each(
         Object.entries(KNOWN_PRIMES)
-          .map(([n, actual]) => [Number(n), actual])
-          .filter(([n]) => n >= 6),
-      )("n=%i: estimate >= actual prime %i", (n, actual) => {
-        expect(estimateUpperBound(n)).toBeGreaterThanOrEqual(actual);
+          .map(([index, actual]) => [Number(index), actual])
+          .filter(([index]) => index >= 6),
+      )("index=%i: estimate >= actual prime %i", (index, actual) => {
+        expect(estimateUpperBound(index)).toBeGreaterThanOrEqual(actual);
       });
 
-      test("estimate grows with n (monotonically increasing for large n)", () => {
+      test("estimate grows with index (monotonically increasing for large index)", () => {
         const ns = [10, 100, 1_000, 10_000];
         for (let i = 1; i < ns.length; i++)
           expect(estimateUpperBound(ns[i])).toBeGreaterThan(
@@ -61,21 +61,21 @@ describe("estimateUpperBound", () => {
   describe("Negative Scenarios", () => {
     test("throws an error for negative numbers", () => {
       expect(() => estimateUpperBound(-1)).toThrow(
-        "n must be a non-negative integer",
+        "index must be a non-negative integer",
       );
       expect(() => estimateUpperBound(-100)).toThrow(
-        "n must be a non-negative integer",
+        "index must be a non-negative integer",
       );
     });
 
     test("throws an error for non-integers", () => {
-      expect(() => estimateUpperBound(1.5)).toThrow("n must be an integer");
-      expect(() => estimateUpperBound(Math.PI)).toThrow("n must be an integer");
+      expect(() => estimateUpperBound(1.5)).toThrow("index must be an integer");
+      expect(() => estimateUpperBound(Math.PI)).toThrow("index must be an integer");
     });
 
     test("throws an error for NaN or Infinity", () => {
-      expect(() => estimateUpperBound(NaN)).toThrow("n must be an integer");
-      expect(() => estimateUpperBound(Infinity)).toThrow("n must be an integer");
+      expect(() => estimateUpperBound(NaN)).toThrow("index must be an integer");
+      expect(() => estimateUpperBound(Infinity)).toThrow("index must be an integer");
     });
   });
 });
