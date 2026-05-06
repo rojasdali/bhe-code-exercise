@@ -63,3 +63,7 @@ curl http://localhost:3000/nth-prime?n=100
 # View telemetry, request logs, and cache hit rates
 curl http://localhost:3000/dash
 ```
+
+## Resources & Reading
+
+To see the research, documentation, and mathematical theorems I reviewed while designing this system, please see my [Resources & Reading Document](javascript/resources.md).
