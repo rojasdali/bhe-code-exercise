@@ -28,7 +28,22 @@ However, as I dove deeper into the mathematics and the specific architectural co
 *   **Why not a full Bitset?**
     Storing sieve flags using a true bitset (1 bit per number) would reduce memory usage by an additional 8x. However, standard JavaScript arrays lack native bit addressing. Managing bitwise operations in software introduces significant CPU overhead. `Uint8Array` provides the optimal balance: memory-compact and natively fast to write.
 
-## How to Run & Test
+## Future Engineering Extensions (If Scaled Beyond Assessment)
+
+While the current architecture safely maximizes single-threaded execution within Node's strict V8 constraints, scaling this service to handle arbitrary planetary-scale indices or massive concurrent traffic would require transitioning to a distributed, multi-threaded systems architecture.
+
+*   **CPU Parallelism via Worker Threads:** 
+    Node.js is fundamentally single-threaded. To prevent massive prime calculations from blocking the Event Loop, the core algorithm should be offloaded to `worker_threads`. By combining this with a `SharedArrayBuffer`, multiple workers can compute different segments of the sieve concurrently without the massive CPU penalty of cross-thread memory serialization (the Structured Clone Algorithm).
+*   **Memory Optimization & Custom BitSets:** 
+    Currently, V8's hard limit on standard array lengths ($2^{27}$ elements) caps our `MAX_INDEX`. To safely store billions of primes in memory, the flat `number[]` cache must be refactored. The immediate solution is a `Float64Array` or a chunked 2D array matrix. Furthermore, the `Uint8Array` sieve engine could be compressed by 8x by implementing a true C-style BitSet over a `Uint32Array` using bitwise shifting, significantly increasing CPU cache coherency at the cost of instruction overhead.
+*   **Algorithmic Refinement (Wheel Factorization):**
+    The current segmented sieve steps by multiples of base primes. Implementing a highly optimized Wheel Factorization (e.g., Mod 30 wheel) would instantly eliminate 73% of composite numbers from being processed, accelerating the inner loop dramatically before the sieve even begins.
+*   **Property-Based Testing (FastCheck):**
+    To guarantee mathematical correctness at extreme scales, standard unit testing is insufficient. Implementing property-based fuzz testing via `fast-check` would blast the API with randomized, edge-case, and boundary indices to ensure the sieve never panics, leaks memory, or returns a false positive under chaotic execution paths.
+*   **Rigorous Benchmarking Pipelines:**
+    To accurately profile CPU cycles and memory allocations, tools like `mitata` or `Benchmark.js` should be integrated into the CI/CD pipeline. This ensures that any future PRs (like adding Wheel Factorization) are statistically verified to improve throughput rather than silently introducing V8 de-optimizations.
+*   **Frontend Telemetry Visualization:**
+    The current `/dash` endpoint returns raw JSON telemetry. To better visualize cache hit rates, engine latency, and V8 garbage collection spikes, this data could be piped into a React-based frontend dashboard using graphing libraries to monitor the algorithm's real-time performance against various traffic patterns.
 
 > [!IMPORTANT]  
 > All commands below must be executed from inside the `javascript/` directory.
