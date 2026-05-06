@@ -1,6 +1,6 @@
 import Fastify from "fastify";
 import fastifyRateLimit from "@fastify/rate-limit";
-import { nthPrime } from "./nth-prime/services/prime-service";
+import { nthPrime } from "../nth-prime/services/prime-service";
 
 export const server = Fastify({ logger: true });
 
